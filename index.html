@@ -2,42 +2,46 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>FUERA DE JUEGO</title>
+<title>FUERA DE JUEGO </title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=CIt-39IJ9RBub5U_tJe7dLw0oiGjdtgZHiJ473GGmiWD4v_UxZ_NAlxvZkk42i6QfJW_op48MhllDbhxHRurpQ" charset="UTF-8"></script></head>
+
+<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
+     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
+     responsive (usan un ancho de 980px). -->
+</head>
 <body>
 
 <!-- ============================================================
-     FRAGMENTO B Â· Reproductor + fuentes  (CONFIGURABLE)
+     FRAGMENTO B · Reproductor + fuentes  (CONFIGURABLE)
      ------------------------------------------------------------
-     Igual que el fragmento A, pero el tÃ­tulo y las fuentes se
-     pasan por parÃ¡metro, asÃ­ sirve para CUALQUIER evento.
+     Igual que el fragmento A, pero el título y las fuentes se
+     pasan por parámetro, así sirve para CUALQUIER evento.
 
      Formas de usarlo (elige una):
        1) Define window.ZFP_CONFIG ANTES de este script.
        2) Pon atributos data-* en el div:  data-title, data-meta,
           data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
-       3) Llama despuÃ©s:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+       3) Llama después:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
 
      Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
      Sin chat, sin anuncios, sin scripts de terceros.
      ============================================================ -->
 
-<!-- AdaptaciÃ³n al dispositivo: si tu pÃ¡gina no lo tiene ya, aÃ±ade esta
-     etiqueta en el <head>. Sin ella, los mÃ³viles no aplican el diseÃ±o
+<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
+     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
      responsive (usan un ancho de 980px). -->
 
 <style>
-  /* ===== Adaptado a la resoluciÃ³n del dispositivo (responsive) ===== */
+  /* ===== Adaptado a la resolución del dispositivo (responsive) ===== */
   .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
     --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
-    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en mÃ³vil se apila */
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en móvil se apila */
     background:var(--bg);color:var(--txt);
     padding:clamp(10px,2.4vw,16px);border-radius:14px;
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     width:100%;max-width:100%;
     overflow-wrap:break-word;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
-  .zfp *{box-sizing:border-box}
+  .zfp,.zfp *{box-sizing:border-box}
   .zfp a{color:var(--accent2);text-decoration:none}
   .zfp a:hover{text-decoration:underline}
   .zfp .ev{display:flex;gap:12px;align-items:center;margin-bottom:12px}
@@ -55,7 +59,7 @@
   /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
   @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
   @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
-  /* MÃ³vil apaisado: limita el alto para que quepan las fuentes */
+  /* Móvil apaisado: limita el alto para que quepan las fuentes */
   @media (max-height:560px) and (orientation:landscape){
     .zfp .stage{max-height:72vh;margin-inline:auto}
   }
@@ -89,23 +93,42 @@
   .zfp .src .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none;margin-top:5px}
   .zfp .src .txt{flex:1;min-width:0}
   .zfp .src .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* La URL no se muestra: la fila sigue siendo pulsable y reproduce la fuente.
-     Para volver a verla, cambia  display:none  por  display:block. */
-  .zfp .src .url{display:none}
-  /* Pantallas tÃ¡ctiles: objetivos mÃ¡s grandes */
+  /* Eventos con varios enlaces: una sola ficha con desplegable */
+  .zfp .evt{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    margin-bottom:6px;overflow:hidden}
+  .zfp .evt.active{border-color:var(--accent);background:#2a1216}
+  .zfp .evt>.head{display:flex;align-items:flex-start;gap:8px;width:100%;
+    background:none;border:0;color:var(--txt);text-align:left;cursor:pointer;
+    padding:8px 10px;font:500 13px/1.3 inherit}
+  .zfp .evt>.head:hover{background:#222634}
+  .zfp .evt>.head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);
+    flex:none;margin-top:5px}
+  .zfp .evt>.head .txt{flex:1;min-width:0}
+  .zfp .evt>.head .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zfp .evt>.head .sub{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+  .zfp .evt>.head .chev{flex:none;color:var(--dim);font-size:11px;line-height:1;
+    margin-top:4px;transition:transform .15s}
+  .zfp .evt.open>.head .chev{transform:rotate(180deg)}
+  .zfp .evt .links{display:none;padding:0 6px 6px;border-top:1px solid var(--line)}
+  .zfp .evt.open .links{display:block}
+  .zfp .evt .links .src{margin:6px 0 0;background:var(--panel)}
+
+  /* Pantallas táctiles: objetivos más grandes */
   @media (hover:none){
     .zfp .src{padding:11px 12px;min-height:44px}
+    .zfp .evt>.head{padding:11px 12px;min-height:44px}
     .zfp .btn{padding:10px 13px}
   }
 </style>
 
-<!-- AquÃ­ se monta el reproductor. AÃ±ade atributos data-* si quieres
-     sobrescribir el tÃ­tulo/fuentes por defecto. -->
+<!-- Aquí se monta el reproductor. Añade atributos data-* si quieres
+     sobrescribir el título/fuentes por defecto. -->
 <div class="zfp" data-zfp></div>
 
 <script>
 (function () {
   'use strict';
+
 
   /* ---------- ConfiguraciÃ³n por defecto (se puede sobrescribir) ---------- */
    var SITE = 'https://zicotvhd.xyz';
@@ -237,7 +260,18 @@
     var countEl = root.querySelector('[data-count]');
 
     var hlsInstance = null, dashInstance = null;
-    var currentUrl = '', activeBtn = null;
+    var currentUrl = '', activeBtn = null, activeCard = null;
+    var cards = [], cardSeq = 0;
+
+    /* Cierra los desplegables abiertos salvo el indicado */
+    function closeCards(except) {
+      cards.forEach(function (c) {
+        if (c === except) return;
+        c.classList.remove('open');
+        var h = c.querySelector('.head');
+        if (h) h.setAttribute('aria-expanded', 'false');
+      });
+    }
 
     function teardown() {
       if (hlsInstance)  { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
@@ -299,6 +333,9 @@
     function selectSource(btn, url, label) {
       if (activeBtn) activeBtn.classList.remove('active');
       activeBtn = btn; if (btn) btn.classList.add('active');
+      if (activeCard) activeCard.classList.remove('active');
+      activeCard = btn ? btn.closest('.evt') : null;
+      if (activeCard) activeCard.classList.add('active');
       play(url);
       nowEl.innerHTML = '<b>' + esc(label) + '</b>';
       openEl.href = url; openEl.hidden = false;
@@ -310,34 +347,97 @@
       nowEl.textContent = 'Sin fuente seleccionada';
       openEl.hidden = true; copyEl.hidden = true; stopEl.hidden = true;
       if (activeBtn) { activeBtn.classList.remove('active'); activeBtn = null; }
+      if (activeCard) { activeCard.classList.remove('active'); activeCard = null; }
       currentUrl = '';
     }
 
     /* ---------- Lista de fuentes ---------- */
-    function makeItem(url, label) {
+    function normLabel(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+
+    /* Etiqueta genérica: no revela el destino del enlace */
+    function linkName() { return 'canal'; }
+
+    function makeItem(url, label, eventLabel) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'src';
       b.innerHTML = '<span class="dot"></span><span class="txt">' +
-        '<span class="nm">' + esc(label) + '</span>' +
-        '<span class="url">' + esc(url) + '</span></span>';
-      b.addEventListener('click', function () { selectSource(b, url, label); });
+        '<span class="nm">' + esc(label) + '</span></span>';
+      b.addEventListener('click', function () {
+        selectSource(b, url, eventLabel ? eventLabel + ' \u00b7 ' + label : label);
+      });
       return b;
     }
+
+    /* Ficha desplegable para un evento con varios enlaces */
+    function makeEventCard(label, links) {
+      var card = document.createElement('div');
+      card.className = 'evt';
+
+      var head = document.createElement('button');
+      head.type = 'button'; head.className = 'head';
+      head.setAttribute('aria-expanded', 'false');
+      head.innerHTML = '<span class="dot"></span>' +
+        '<span class="txt"><span class="nm">' + esc(label) + '</span>' +
+        '<span class="sub">' + links.length + ' fuentes</span></span>' +
+        '<span class="chev" aria-hidden="true">\u25be</span>';
+      card.appendChild(head);
+
+      var panel = document.createElement('div');
+      panel.className = 'links';
+      panel.id = 'zfp-links-' + (++cardSeq);
+      head.setAttribute('aria-controls', panel.id);
+
+      links.forEach(function (l, i) {
+        panel.appendChild(makeItem(l.url, linkName() + ' ' + (i + 1), label));
+      });
+      card.appendChild(panel);
+
+      head.addEventListener('click', function () {
+        var open = !card.classList.contains('open');
+        closeCards(open ? card : null);
+        card.classList.toggle('open', open);
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      cards.push(card);
+      return card;
+    }
+
     function addGroup(box, title, items) {
       if (!items.length) return;
       var g = document.createElement('div'); g.className = 'grp';
-      var t = document.createElement('div'); t.className = 'glabel'; t.textContent = title;
-      g.appendChild(t);
-      items.forEach(function (it) { g.appendChild(makeItem(it.url, it.label)); });
-      box.appendChild(g);
+      var t = document.createElement('div'); t.className = 'glabel';
       var m = /^(\s*\d{1,2}\/\d{1,2}\/\d{2,4})(.*)$/.exec(String(title));
-if (m) t.innerHTML = '<span class="date">' + esc(m[1]) + '</span>' + esc(m[2]);
-else t.textContent = title;         // dentro de addGroup
-      
+      if (m) t.innerHTML = '<span class="date">' + esc(m[1]) + '</span>' + esc(m[2]);
+      else t.textContent = title;
+      g.appendChild(t);
+
+      /* Agrupa por etiqueta (mismo evento) conservando el orden de la lista */
+      var order = [], byLabel = {};
+      items.forEach(function (it) {
+        var key = normLabel(it.label);
+        if (!byLabel[key]) {
+          byLabel[key] = { label: key, links: [], urls: {} };
+          order.push(key);
+        }
+        var ev = byLabel[key];
+        if (ev.urls[it.url]) return;   // enlace repetido: se ignora
+        ev.urls[it.url] = true;
+        ev.links.push({ url: it.url });
+      });
+
+      order.forEach(function (key) {
+        var ev = byLabel[key];
+        if (ev.links.length === 1) g.appendChild(makeItem(ev.links[0].url, ev.label));
+        else g.appendChild(makeEventCard(ev.label, ev.links));
+      });
+      box.appendChild(g);
     }
+
     function buildSources() {
       var box = root.querySelector('[data-sources]');
       box.innerHTML = '';
+      cards = []; cardSeq = 0;
       var list = cfg.sources || [], order = [], byGroup = {};
       list.forEach(function (s) {
         var g = s.group || 'Fuentes';
@@ -367,7 +467,7 @@ else t.textContent = title;         // dentro de addGroup
     return root.__zfp;
   }
 
-  /* ---------- API pÃºblica + auto-montaje ---------- */
+  /* ---------- API pública + auto-montaje ---------- */
   window.ZFP = { init: init, config: DEFAULT };
 
   function boot() {
@@ -382,21 +482,15 @@ else t.textContent = title;         // dentro de addGroup
 </script>
 
 <!-- ------------------------------------------------------------
-     EJEMPLO: otro evento con configuraciÃ³n propia.
+     EJEMPLO: otro evento con configuración propia.
      (Descomenta y define window.ZFP_CONFIG ANTES de este script,
-      o llama a ZFP.init() despuÃ©s.)
+      o llama a ZFP.init() después.)
 
      window.ZFP_CONFIG = {
-       title: 'EspaÃ±a vs Italia',
-       meta: 'Amistoso Â· 20/11/2026 21:00 Â· Estadio Santiago BernabÃ©u',
+       title: 'España vs Italia',
+       meta: 'Amistoso · 20/11/2026 21:00 · Estadio Santiago Bernabéu',
        poster: 'https://ejemplo.com/poster.jpg',
        sources: [
          { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
-         { group: 'English', label: 'ESPN Â· HD', url: 'https://dlhd.pk/stream/stream-149.php' }
-       ]
-     };
-     ------------------------------------------------------------ -->
-     </body>
-</html>
 
 
