@@ -1,27 +1,402 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="es">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
-<title>Athletic Club de Bilbao- Real Madrid</title>
-
-<!-- Adaptación al dispositivo: si tu página no lo tiene ya, añade esta
-     etiqueta en el <head>. Sin ella, los móviles no aplican el diseño
-     responsive (usan un ancho de 980px). -->
-</head>
-
+<meta charset="utf-8">
+<title>FUERA DE JUEGO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=CIt-39IJ9RBub5U_tJe7dLw0oiGjdtgZHiJ473GGmiWD4v_UxZ_NAlxvZkk42i6QfJW_op48MhllDbhxHRurpQ" charset="UTF-8"></script></head>
 <body>
 
-<!-- Agenda -->
-<section class="agenda">
-<div class="agenda__head">
-<div class="agenda__dot"></div>
-<p align="center">
-<span class="agenda__label">LA LIGA</span>
-</div>
-<p align="center">
-<iframe class="agenda__frame" id="agendaFrame" src="https://zicotv.cc/api/player/4" loading="lazy" allowfullscreen width="90%" height="900%"></iframe>
-</section>
-</p>
-</body>
+<!-- ============================================================
+     FRAGMENTO B Â· Reproductor + fuentes  (CONFIGURABLE)
+     ------------------------------------------------------------
+     Igual que el fragmento A, pero el tÃ­tulo y las fuentes se
+     pasan por parÃ¡metro, asÃ­ sirve para CUALQUIER evento.
 
+     Formas de usarlo (elige una):
+       1) Define window.ZFP_CONFIG ANTES de este script.
+       2) Pon atributos data-* en el div:  data-title, data-meta,
+          data-poster, data-sources='[{"group":"...","label":"...","url":"..."}]'
+       3) Llama despuÃ©s:  ZFP.init(document.querySelector('[data-zfp]'), cfg)
+
+     Puedes poner VARIOS <div data-zfp> y cada uno monta su reproductor.
+     Sin chat, sin anuncios, sin scripts de terceros.
+     ============================================================ -->
+
+<!-- AdaptaciÃ³n al dispositivo: si tu pÃ¡gina no lo tiene ya, aÃ±ade esta
+     etiqueta en el <head>. Sin ella, los mÃ³viles no aplican el diseÃ±o
+     responsive (usan un ancho de 980px). -->
+
+<style>
+  /* ===== Adaptado a la resoluciÃ³n del dispositivo (responsive) ===== */
+  .zfp{--bg:#0f1015;--panel:#161821;--panel2:#1c1f2b;--line:#282c3a;--txt:#e9ecf3;
+    --dim:#98a2b8;--accent:#e50914;--accent2:#3ea6ff;--ok:#39d98a;
+    --zfp-player-w:600px;   /* ancho del reproductor en pantallas grandes; en mÃ³vil se apila */
+    background:var(--bg);color:var(--txt);
+    padding:clamp(10px,2.4vw,16px);border-radius:14px;
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    width:100%;max-width:100%;
+    overflow-wrap:break-word;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+  .zfp *{box-sizing:border-box}
+  .zfp a{color:var(--accent2);text-decoration:none}
+  .zfp a:hover{text-decoration:underline}
+  .zfp .ev{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .zfp .ev img{width:clamp(44px,11vw,60px);height:clamp(44px,11vw,60px);
+    border-radius:10px;object-fit:cover;background:#000;flex:none}
+  .zfp .ev h1{margin:0;font-size:clamp(15px,4.4vw,18px);line-height:1.2}
+  .zfp .ev .m{color:var(--dim);font-size:clamp(11.5px,3.3vw,12.5px)}
+  /* Reproductor a la izquierda y fuentes a la derecha en pantallas anchas.
+     Por debajo de 820px se apila: el reproductor ocupa todo el ancho. */
+  .zfp .grid{display:grid;gap:14px;align-items:start;
+    grid-template-columns:minmax(0,var(--zfp-player-w)) minmax(0,1fr)}
+  @media (max-width:820px){ .zfp .grid{grid-template-columns:1fr} }
+  .zfp .stage{position:relative;width:100%;background:#000;
+    border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  /* Alto 16:9 con respaldo para Safari < 15 (sin aspect-ratio) */
+  @supports (aspect-ratio:16/9){ .zfp .stage{aspect-ratio:16/9} }
+  @supports not (aspect-ratio:16/9){ .zfp .stage::before{content:"";display:block;padding-top:56.25%} }
+  /* MÃ³vil apaisado: limita el alto para que quepan las fuentes */
+  @media (max-height:560px) and (orientation:landscape){
+    .zfp .stage{max-height:72vh;margin-inline:auto}
+  }
+  .zfp .stage>iframe,.zfp .stage>video{position:absolute;top:0;right:0;bottom:0;left:0;
+    width:100%;height:100%;border:0;display:block;background:#000}
+  .zfp .empty{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:8px;
+    align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:18px}
+  .zfp .empty .big{font-size:36px;opacity:.5}
+  .zfp .note{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:9px 11px;
+    font-size:12.5px;color:#cfd6e4;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+  .zfp .bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+  .zfp .now{flex:1;min-width:160px;color:var(--dim);font-size:13px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zfp .now b{color:var(--txt)}
+  .zfp .btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:7px 11px;font:600 12.5px/1 inherit;cursor:pointer}
+  .zfp .btn:hover{border-color:#3a4664;background:#222634}
+  .zfp aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:11px;max-height:min(72vh,620px);overflow:auto;-webkit-overflow-scrolling:touch}
+  @media (max-width:820px){ .zfp aside{max-height:none;overflow:visible} }
+  .zfp h2{margin:2px 0 10px;font-size:14px}
+  .zfp .grp{margin-bottom:11px}
+  .zfp .glabel{color:var(--dim);font-size:11px;text-transform:uppercase;
+    letter-spacing:.6px;margin:0 0 6px 2px}
+    .zfp .glabel .date{color:#ff0000}
+  .zfp .src{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:500 13px/1.3 inherit}
+  .zfp .src:hover{border-color:#3a4664;background:#222634}
+  .zfp .src.active{border-color:var(--accent);background:#2a1216}
+  .zfp .src .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none;margin-top:5px}
+  .zfp .src .txt{flex:1;min-width:0}
+  .zfp .src .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* La URL no se muestra: la fila sigue siendo pulsable y reproduce la fuente.
+     Para volver a verla, cambia  display:none  por  display:block. */
+  .zfp .src .url{display:none}
+  /* Pantallas tÃ¡ctiles: objetivos mÃ¡s grandes */
+  @media (hover:none){
+    .zfp .src{padding:11px 12px;min-height:44px}
+    .zfp .btn{padding:10px 13px}
+  }
+</style>
+
+<!-- AquÃ­ se monta el reproductor. AÃ±ade atributos data-* si quieres
+     sobrescribir el tÃ­tulo/fuentes por defecto. -->
+<div class="zfp" data-zfp></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ConfiguraciÃ³n por defecto (se puede sobrescribir) ---------- */
+   var SITE = 'https://zicotvhd.xyz';
+  var DEFAULT = {
+    title: 'FUERA DE JUEGO',
+    meta: ' Domingo, 13 de diciembre de 2026',
+    poster: 'https://png.pngtree.com/png-vector/20221122/ourmid/pngtree-football-offside-flag-png-image_6454641.png',
+       
+    sources: [
+ 
+     
+
+ 
+
+
+{ group: '13/12/26 Premier League',  label: '15:00   Arsenal - Bourne', url:'https://stream85x.sbs/global2.php?channel=espn1cl'},    
+
+{ group: '13/12/26 Premier League',  label: '15:00   Arsenal - Bourne', url:   SITE + '/api/player/2'},    
+
+
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/42771'},
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url:   SITE + '/api/player/4'},
+
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url: 'https://stream85x.sbs/global2.php?channel=espnplus2'},
+{ group: '13/12/26 Liga2 EA Sports',  label: '16:15   Deportivo La Coruña - Athletic Club de Bilbao', url: 'https://stream85x.sbs/global2.php?channel=disney10'},
+
+
+ { group: '13/12/26 Premier1 League',  label: '17:30  Coventry - Aston Villa', url:   SITE + '/api/player/2'},   
+
+{ group: '13/12/26 Liga2 Endesa ACB ',  label: '18:00   Manresa - Valencia', url:   SITE + '/api/player/43195'},
+ 
+{ group: '13/12/26 Liga3 Endesa ACB ',  label: '18:30   San Pablo Burgos - Barcelona', url:   SITE + '/api/player/42898'},
+
+{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:   SITE + '/api/player/1'},
+{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url:    'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+
+{ group: '13/12/26 Liga3 EA Sports',  label: '18:30   Real Sociedad - Getafe', url: 'https://streamtp99a.sbs/global2.php?stream=espndeportes'},
+
+{ group: '13/12/26 Premier2 League',  label: '20:00  Cr.Palace - Man.United', url:   SITE + '/api/player/2'},  
+
+
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:   SITE + '/api/player/1'},
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url:  ' https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8'},
+
+
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url: 'https://streamtp99a.sbs/global2.php?stream=espnplus4'},
+{ group: '13/12/26 Liga4 EA Sports',  label: '21:00   Real Madrid - Osasuna', url: 'https://streamtp99a.sbs/global2.php?stream=espndeportes'},
+         
+{ group: '00/12/26 Liga1 EA',  label: ' DLiga',  url: 'https://requestrouter.cdn.agiletv.net/__cl/cg:lv-r4/__c/DAZN_LALIGA1/__op/clear/__f/index.m3u8' }, 
+{ group: '00/12/26 Liga1 EA',  label: 'DLiga', url:  'https://kpores.ru/embed/dazn-laliga' },          
+
+
+         
+{ group: '02',  label: 'Aragon TV', url:  'https://streamer2.zapitv.com/aragonTV/index.m3u8' }, 
+
+      { group: 'English',  label: 'FOX Sports 2 \u00b7 HD',        url: 'https://exmxbxe.cfd/embed/tntsports1-uk' },
+      { group: 'English',  label: 'FUBO Sports Network \u00b7 FHD', url: 'https://xyzstreams.st/embed?fubosn' },
+      { group: '\u010ce\u0161tina', label: 'Sport 1 \u00b7 FHD',   url: 'https://google.com/play/play_other.php?id=710' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 UHD',     url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 HD',      url: 'https://vcdn-4758.website/shopping2/?channel_id=polsat_sport1_720p' },
+      { group: 'Polski',   label: 'Polsat Sport 1 \u00b7 SD',      url: 'https://lovetier.bz/player/POLSATSPORTPL' },
+     
+       
+
+    ]
+  };
+
+  /* ---------- Utilidades ---------- */
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function hostOf(u) { try { return new URL(u, location.href).host; } catch (e) { return ''; } }
+  function detectKind(u) {
+    if (/\.m3u8(\?|#|$)/i.test(u)) return 'hls';
+    if (/\.mpd(\?|#|$)/i.test(u))  return 'dash';
+    if (/\.(mp4|m4v|mov|webm|ogv|ogg)(\?|#|$)/i.test(u)) return 'file';
+    return 'embed';
+  }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('No se pudo cargar ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------- Montaje ---------- */
+  function init(root, userCfg) {
+    if (!root || root.__zfp) return root && root.__zfp;
+    root.__zfp = true;
+
+    var cfg = Object.assign({}, DEFAULT, userCfg || {});
+    var ds = root.dataset || {};
+    if (ds.title)  cfg.title  = ds.title;
+    if (ds.meta)   cfg.meta   = ds.meta;
+    if (ds.poster) cfg.poster = ds.poster;
+    if (ds.sources) { try { cfg.sources = JSON.parse(ds.sources); } catch (e) { /* se ignora */ } }
+
+    root.classList.add('zfp');
+    root.innerHTML =
+      '<div class="ev">' +
+        (cfg.poster ? '<img src="' + esc(cfg.poster) + '" alt="">' : '') +
+        '<div><h1>' + esc(cfg.title || '') + '</h1>' +
+        (cfg.meta ? '<div class="m">' + esc(cfg.meta) + '</div>' : '') + '</div>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div>' +
+          '<div class="stage" data-stage>' +
+            '<div class="empty"><div class="big">\u25b6</div><div>Elige una fuente de la lista para empezar</div></div>' +
+          '</div>' +
+          '<div class="bar">' +
+            '<div class="now" data-now>Sin fuente seleccionada</div>' +
+            '<a class="btn" data-open target="_blank" rel="noopener" hidden>-</a>' +
+            '<button class="btn" data-copy hidden>-</button>' +
+            '<button class="btn" data-stop hidden>-</button>' +
+
+
+          '</div>' +
+        '</div>' +
+        '<aside><h2>Fuentes <span data-count style="color:var(--dim);font-size:12px"></span></h2>' +
+          '<div data-sources></div></aside>' +
+      '</div>';
+
+    var stage   = root.querySelector('[data-stage]');
+    var nowEl   = root.querySelector('[data-now]');
+    var openEl  = root.querySelector('[data-open]');
+    var copyEl  = root.querySelector('[data-copy]');
+    var stopEl  = root.querySelector('[data-stop]');
+    var countEl = root.querySelector('[data-count]');
+
+    var hlsInstance = null, dashInstance = null;
+    var currentUrl = '', activeBtn = null;
+
+    function teardown() {
+      if (hlsInstance)  { try { hlsInstance.destroy(); } catch (e) {} hlsInstance = null; }
+      if (dashInstance) { try { dashInstance.reset(); }   catch (e) {} dashInstance = null; }
+      stage.innerHTML = '';
+    }
+    function showNote(t) {
+      var n = document.createElement('div'); n.className = 'note'; n.textContent = t;
+      stage.appendChild(n);
+    }
+    function emptyState() {
+      stage.innerHTML = '<div class="empty"><div class="big">\u25b6</div><div>Elige una fuente de la lista para empezar</div></div>';
+
+    }
+
+    function play(url) {
+      teardown();
+      currentUrl = url;
+      var kind = detectKind(url);
+
+      if (kind === 'embed') {
+        var f = document.createElement('iframe');
+        f.src = url; f.title = 'Reproductor';
+        f.setAttribute('allowfullscreen', '');
+        f.setAttribute('referrerpolicy', 'no-referrer');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        stage.appendChild(f);
+        showNote('DISFRUTA DEL EVENTO');
+        return;
+
+      }
+
+      var video = document.createElement('video');
+      video.controls = true; video.autoplay = true; video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      stage.appendChild(video);
+
+      if (kind === 'file') { video.src = url; return; }
+
+      if (kind === 'hls') {
+        if (video.canPlayType('application/vnd.apple.mpegurl')) { video.src = url; return; }
+        loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js').then(function () {
+          if (!window.Hls || !window.Hls.isSupported()) throw new Error('HLS no soportado');
+          hlsInstance = new window.Hls({ lowLatencyMode: true });
+          hlsInstance.loadSource(url); hlsInstance.attachMedia(video);
+        })['catch'](function (e) { showNote('No se pudo reproducir el HLS: ' + e.message); });
+        return;
+      }
+
+      if (kind === 'dash') {
+        loadScript('https://cdn.dashjs.org/latest/dash.all.min.js').then(function () {
+          if (!window.dashjs) throw new Error('dash.js no disponible');
+          dashInstance = window.dashjs.MediaPlayer().create();
+          dashInstance.initialize(video, url, true);
+        })['catch'](function (e) { showNote('No se pudo reproducir el DASH: ' + e.message); });
+      }
+    }
+
+    function selectSource(btn, url, label) {
+      if (activeBtn) activeBtn.classList.remove('active');
+      activeBtn = btn; if (btn) btn.classList.add('active');
+      play(url);
+      nowEl.innerHTML = '<b>' + esc(label) + '</b>';
+      openEl.href = url; openEl.hidden = false;
+      copyEl.hidden = false; stopEl.hidden = false;
+    }
+
+    function stop() {
+      teardown(); emptyState();
+      nowEl.textContent = 'Sin fuente seleccionada';
+      openEl.hidden = true; copyEl.hidden = true; stopEl.hidden = true;
+      if (activeBtn) { activeBtn.classList.remove('active'); activeBtn = null; }
+      currentUrl = '';
+    }
+
+    /* ---------- Lista de fuentes ---------- */
+    function makeItem(url, label) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'src';
+      b.innerHTML = '<span class="dot"></span><span class="txt">' +
+        '<span class="nm">' + esc(label) + '</span>' +
+        '<span class="url">' + esc(url) + '</span></span>';
+      b.addEventListener('click', function () { selectSource(b, url, label); });
+      return b;
+    }
+    function addGroup(box, title, items) {
+      if (!items.length) return;
+      var g = document.createElement('div'); g.className = 'grp';
+      var t = document.createElement('div'); t.className = 'glabel'; t.textContent = title;
+      g.appendChild(t);
+      items.forEach(function (it) { g.appendChild(makeItem(it.url, it.label)); });
+      box.appendChild(g);
+      var m = /^(\s*\d{1,2}\/\d{1,2}\/\d{2,4})(.*)$/.exec(String(title));
+if (m) t.innerHTML = '<span class="date">' + esc(m[1]) + '</span>' + esc(m[2]);
+else t.textContent = title;         // dentro de addGroup
+      
+    }
+    function buildSources() {
+      var box = root.querySelector('[data-sources]');
+      box.innerHTML = '';
+      var list = cfg.sources || [], order = [], byGroup = {};
+      list.forEach(function (s) {
+        var g = s.group || 'Fuentes';
+        if (!byGroup[g]) { byGroup[g] = []; order.push(g); }
+        byGroup[g].push({ url: s.url, label: s.label || hostOf(s.url) });
+      });
+      order.forEach(function (g) { addGroup(box, g, byGroup[g]); });
+      countEl.textContent = list.length;
+    }
+
+    /* ---------- Acciones ---------- */
+    copyEl.addEventListener('click', function () {
+      if (!currentUrl) return;
+      var done = function () {
+        var old = copyEl.textContent;
+        copyEl.textContent = '\u00a1Copiado!';
+        setTimeout(function () { copyEl.textContent = old; }, 1200);
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(currentUrl).then(done, done);
+        else done();
+      } catch (e) { done(); }
+    });
+    stopEl.addEventListener('click', stop);
+
+    buildSources();
+    return root.__zfp;
+  }
+
+  /* ---------- API pÃºblica + auto-montaje ---------- */
+  window.ZFP = { init: init, config: DEFAULT };
+
+  function boot() {
+    var base = window.ZFP_CONFIG || {};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zfp]'), function (el) {
+      init(el, base);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- ------------------------------------------------------------
+     EJEMPLO: otro evento con configuraciÃ³n propia.
+     (Descomenta y define window.ZFP_CONFIG ANTES de este script,
+      o llama a ZFP.init() despuÃ©s.)
+
+     window.ZFP_CONFIG = {
+       title: 'EspaÃ±a vs Italia',
+       meta: 'Amistoso Â· 20/11/2026 21:00 Â· Estadio Santiago BernabÃ©u',
+       poster: 'https://ejemplo.com/poster.jpg',
+       sources: [
+         { group: 'ZicoTV', label: 'La 1', url: 'https://bp.zicotv.cc/api/player/1' },
+         { group: 'English', label: 'ESPN Â· HD', url: 'https://dlhd.pk/stream/stream-149.php' }
+       ]
+     };
+     ------------------------------------------------------------ -->
+     </body>
 </html>
+
+
